@@ -1,5 +1,5 @@
-
-"""Access-token verification for the ZeroTrustX PEP."""
+"""Access-token verification for the PEP. Verifies RS256 tokens against Keycloak JWKS, validates claims and NumericDate
+values, and classifies JWKS failures."""
 
 import json
 import math
@@ -20,7 +20,6 @@ from jwt.exceptions import (
 
 from app.security.errors import IdentityUnavailable, InvalidToken, TokenExpired
 
-
 LEEWAY_SECONDS = 30
 REQUIRED_CLAIMS = ["iss", "sub", "aud", "exp", "iat", "preferred_username"]
 
@@ -40,7 +39,7 @@ DECODE_OPTIONS = {
 
 
 def _precheck_header(token: str) -> None:
-    """Validate the JWT header before requesting a signing key."""
+    """Reject malformed tokens and unsupported headers before a JWKS fetch."""
     try:
         header = jwt.get_unverified_header(token)
     except InvalidTokenError:
@@ -55,7 +54,7 @@ def _precheck_header(token: str) -> None:
 
 
 def _is_numeric_date(value: object) -> bool:
-    """Accept finite integers and floats, but never booleans."""
+    """Accept finite integers and floats, but reject booleans."""
     if isinstance(value, bool):
         return False
     if isinstance(value, int):
@@ -64,16 +63,23 @@ def _is_numeric_date(value: object) -> bool:
 
 
 class _ZtxJWKClient(PyJWKClient):
-    """JWKS client with protected state for reliable error classification."""
+    """JWKS client with locking for reliable error classification."""
 
-    def __init__(self, jwks_url: str) -> None:
+    def __init__(
+        self,
+        jwks_url: str,
+        *,
+        timeout_seconds: float = 2,
+        lifespan_seconds: float = 300,
+        cooldown_seconds: float = 30,
+    ) -> None:
         super().__init__(
             jwks_url,
             cache_keys=False,
             cache_jwk_set=True,
-            lifespan=300,
-            timeout=2,
-            cooldown_duration=30,
+            lifespan=lifespan_seconds,
+            timeout=timeout_seconds,
+            cooldown_duration=cooldown_seconds,
         )
         self._lock = threading.Lock()
         self._fetch_phase: str | None = None
@@ -135,12 +141,29 @@ class _ZtxJWKClient(PyJWKClient):
         return InvalidToken()
 
 
+def build_jwks_client(
+    jwks_url: str,
+    *,
+    timeout_seconds: float,
+    lifespan_seconds: float,
+    cooldown_seconds: float,
+) -> _ZtxJWKClient:
+    """Build the configured JWKS client once during application startup."""
+    return _ZtxJWKClient(
+        jwks_url,
+        timeout_seconds=timeout_seconds,
+        lifespan_seconds=lifespan_seconds,
+        cooldown_seconds=cooldown_seconds,
+    )
+
+
 def verify_access_token(
     token: str,
     *,
     jwks_client: _ZtxJWKClient,
     issuer: str,
     audience: str,
+    leeway_seconds: int,
 ) -> dict:
     """Verify an access token and return its claims."""
     signing_key = jwks_client.resolve_signing_key(token)
@@ -148,7 +171,6 @@ def verify_access_token(
     if signing_key.algorithm_name != "RS256":
         raise InvalidToken()
 
-    # PyJWK verification needs this explicit RSA key-length check.
     key_length_warning = signing_key.Algorithm.check_key_length(signing_key.key)
     if key_length_warning:
         raise InvalidToken()
@@ -160,7 +182,7 @@ def verify_access_token(
             algorithms=["RS256"],
             audience=audience,
             issuer=issuer,
-            leeway=LEEWAY_SECONDS,
+            leeway=leeway_seconds,
             options=DECODE_OPTIONS,
         )
     except ExpiredSignatureError:
@@ -169,7 +191,7 @@ def verify_access_token(
         raise InvalidToken() from None
 
     _check_claim_types(claims)
-    _check_time_claims(claims)
+    _check_time_claims(claims, leeway_seconds)
     return claims
 
 
@@ -189,18 +211,18 @@ def _check_claim_types(claims: dict) -> None:
         raise InvalidToken()
 
 
-def _check_time_claims(claims: dict) -> None:
+def _check_time_claims(claims: dict, leeway_seconds: int) -> None:
     now = time.time()
 
-    if claims["exp"] <= now - LEEWAY_SECONDS:
+    if claims["exp"] <= now - leeway_seconds:
         raise TokenExpired()
 
-    if "nbf" in claims and now < claims["nbf"] - LEEWAY_SECONDS:
+    if "nbf" in claims and now < claims["nbf"] - leeway_seconds:
         raise InvalidToken()
 
 
 def extract_roles(claims: dict) -> list[str]:
-    """Return verified roles, rejecting malformed role claims."""
+    """Return verified roles. Missing roles mean an empty list."""
     if "realm_access" not in claims:
         return []
 

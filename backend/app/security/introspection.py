@@ -1,10 +1,11 @@
-
-"""Keycloak token introspection for the ZeroTrustX PEP."""
+"""Keycloak token introspection for the PEP.
+Runs after local JWT verification. The application owns the AsyncClient
+lifecycle; this module makes one request and classifies the response.
+"""
 
 import httpx
 
 from app.security.errors import IdentityUnavailable, SessionNotActive
-
 
 TIMEOUT_SECONDS = 2.0
 
@@ -16,14 +17,15 @@ async def check_active(
     client_id: str,
     client_secret: str,
     token: str,
+    timeout_seconds: float,
 ) -> None:
-    """Check whether Keycloak reports the session as active."""
+    """Accept only an HTTP 200 response containing an exact boolean active."""
     try:
         response = await http.post(
             introspection_url,
             data={"token": token},
             auth=(client_id, client_secret),
-            timeout=TIMEOUT_SECONDS,
+            timeout=timeout_seconds,
         )
     except (httpx.HTTPError, httpx.InvalidURL):
         raise IdentityUnavailable() from None
@@ -43,7 +45,6 @@ async def check_active(
 
     if active is True:
         return None
-
     if active is False:
         raise SessionNotActive()
 
