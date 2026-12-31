@@ -107,12 +107,11 @@ def test_request_removes_identity_credential_and_host(name):
 def test_request_preserves_end_to_end_fields_and_order():
     headers = [
         (b"Content-Type", b"application/json"),
-        (b"X-Request-ID", b"abc"),
+        (b"X-Trace", b"abc"),
         (b"Accept", b"text/plain"),
     ]
 
     assert sanitize_request_headers(headers) == headers
-
 
 def test_request_preserves_repeated_ordinary_headers_and_order():
     headers = [
@@ -281,3 +280,23 @@ def test_upstream_host_header_rejects_unsafe_or_invalid(url):
 def test_upstream_host_header_rejects_out_of_range_port():
     with pytest.raises(ValueError):
         upstream_host_header("http://service-a:65536")
+
+
+def test_request_removes_duplicate_and_mixed_case_request_ids():
+    headers = [
+        (b"Accept", b"application/json"),
+        (b"X-Request-ID", b"client-id-1"),
+        (b"x-request-id", b"client-id-2"),
+        (b"X-REQUEST-ID", b"client-id-3"),
+        (b"x-ReQuEsT-Id", b"client-id-4"),
+        (b"X-Trace", b"first"),
+        (b"X-Trace", b"second"),
+        (b"Content-Type", b"application/json"),
+    ]
+
+    assert sanitize_request_headers(headers) == [
+        (b"Accept", b"application/json"),
+        (b"X-Trace", b"first"),
+        (b"X-Trace", b"second"),
+        (b"Content-Type", b"application/json"),
+    ]

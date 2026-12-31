@@ -19,6 +19,7 @@ HOP_BY_HOP_HEADERS = frozenset({
 REQUEST_REMOVED_HEADERS = frozenset({
     b"x-user",
     b"x-roles",
+    b"x-request-id",
     b"forwarded",
     b"authorization",
     b"cookie",
