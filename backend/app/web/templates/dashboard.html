@@ -15,7 +15,7 @@
   <div class="brand"><svg viewBox="0 0 36 40" aria-hidden="true"><path fill="currentColor" stroke="none" d="M18 0 35 10v5L14 29h10l7-4v-4l4-3v12L18 40 1 30v-5l21-14H12l-7 4v4l-4 3V10Z"/></svg>ZeroTrust<span>X</span></div>
 
   <div class="menu" data-toggle="sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></div>
-  <div class="timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Session remaining</span> <strong id="time" aria-label="Session remaining" data-expiry="$expiry">Unavailable</strong></div>
+  <div class="timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Session remaining</span> <strong id="time" role="timer" aria-label="Session remaining" data-expiry="$expiry">Unavailable</strong></div>
   <div class="profile" data-profile="session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0"/></svg><bdi></bdi></div>
 </header>
 <aside id="sidebar">
@@ -25,17 +25,17 @@
 <span data-view="session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM8 12l3 3 5-6"/></svg><span>Session details</span></span></nav>
   <button id="logout" data-url="$logout" disabled>Sign out <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg></button>
 </aside>
-<main>
+<main id="workspace" tabindex="-1">
   <noscript>Enable JavaScript to check services and sign out.</noscript>
 
   <p id="notice" role="alert" hidden></p>
-  <div id="session-alert" role="status" hidden>
+  <div id="session-alert" role="status" hidden aria-atomic="true">
     <strong id="session-title"></strong>
     <span id="session-help"></span>
   </div>
 
   <section id="overview">
-    <small class="kicker">Access gateway</small>
+    <small class="kicker">$heading</small>
     <h1 tabindex="-1">Welcome<span id="greeting"></span></h1>
     <div class="banner">
       <svg class="waves" viewBox="0 0 520 180" aria-hidden="true">
@@ -51,32 +51,32 @@
 <div class="shortcut" data-service="items"><svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 44 15 24 26 4 15Z M4 24l20 11 20-11M4 33l20 11 20-11"/></svg><span>Service B<small>Items</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
 </div>
     <h2>Latest result</h2>
-    <div class="snapshot" id="snapshot" role="status">No requests in this session.</div>
+    <div class="snapshot" id="snapshot" role="status">No requests since this page opened.</div>
   </section>
   <section id="services" hidden>
     <h1 tabindex="-1">Protected services</h1>
     <p>Choose an operation. The gateway checks access on every request.</p>
   <div class="cards">
-    <article>
+    <article aria-labelledby="records-title">
       <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="11" rx="16" ry="6"/><path d="M8 11v26a16 6 0 0 0 32 0V11M8 24a16 6 0 0 0 32 0"/></svg>
-      <h3>Service A</h3><code>/a/records</code>
+      <h2 id="records-title">Service A</h2><code>/a/records</code>
       <div class="actions">
         <select aria-label="Service A operation" id="records-method" disabled>
           <option value="GET">Read · GET</option>
           <option value="POST">Write · POST</option>
         </select>
-        <button id="records" disabled>Send request <span aria-hidden="true">→</span></button>
+        <button id="records" aria-label="Send request to Service A" disabled>Send request <span aria-hidden="true">→</span></button>
       </div>
     </article>
-    <article>
+    <article aria-labelledby="items-title">
       <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 44 15 24 26 4 15Z M4 24l20 11 20-11M4 33l20 11 20-11"/></svg>
-      <h3>Service B</h3><code>/b/items</code>
+      <h2 id="items-title">Service B</h2><code>/b/items</code>
       <div class="actions">
         <select aria-label="Service B operation" id="items-method" disabled>
           <option value="GET">Read · GET</option>
           <option value="POST">Write · POST</option>
         </select>
-        <button id="items" disabled>Send request <span aria-hidden="true">→</span></button>
+        <button id="items" aria-label="Send request to Service B" disabled>Send request <span aria-hidden="true">→</span></button>
       </div>
     </article>
   </div>
@@ -86,15 +86,26 @@
       <strong id="outcome">No request yet</strong>
       <p id="result">Send a request to see the response and its request ID.</p>
       <p id="advice" hidden></p>
-      <code id="trace"></code>
+    </div>
+    <div id="request-info" hidden>
+      <div id="trace"></div>
+      <details id="request-details">
+        <summary>Request details</summary>
+        <dl class="metrics">
+          <div><dt>Service</dt><dd id="request-service"></dd></div>
+          <div><dt>Operation</dt><dd id="request-operation"></dd></div>
+          <div><dt>Browser elapsed</dt><dd id="request-duration"></dd></div>
+          <div><dt>Finished (IST)</dt><dd id="request-time"></dd></div>
+        </dl>
+      </details>
     </div>
   </section>
 
   </section>
   <section id="activity" hidden>
     <h1 tabindex="-1">Access activity</h1>
-    <p>Last five requests on this page, newest first. Times use your local clock.</p>
-    <div class="panel" id="empty">Send a service request to see its details here.</div>
+    <p>Last five requests on this page, newest first. Times shown in IST.</p>
+    <div class="panel" id="empty">Requests appear here until you reload or close this page.</div>
     <section aria-label="Recent requests" id="history" hidden><ol id="entries"></ol></section>
   </section>
   <section id="session" hidden>
@@ -108,5 +119,19 @@
     <p>Sign out to close the gateway session and continue to Keycloak.</p>
   </section>
 </main>
+<dialog id="confirm-write" aria-labelledby="confirm-title" aria-describedby="write-warning">
+  <div class="write-symbol" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M14 5l5 5M4 20l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15zM14 20h6"/></svg>
+  </div>
+  <h2 id="confirm-title">Confirm write</h2>
+  <p id="write-warning">This request may create a record. Review the destination and message before sending.</p>
+  <div class="write-data">
+    <strong id="write-service"></strong>
+    <div><span>POST</span> <code id="write-path"></code></div>
+    <small>Request body</small>
+    <code id="write-body"></code>
+  </div>
+  <div id="write-actions"></div>
+</dialog>
 </body>
 </html>

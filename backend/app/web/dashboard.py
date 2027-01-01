@@ -13,6 +13,7 @@ def render_dashboard(
     csrf_token: str, *, username: str | None = None,
     roles: list[str] | None = None, device_trusted: bool | None = None,
     expires_at: int | float | None = None, logout_url: str = _LAB_LOGOUT,
+    restored: bool = False,
 ) -> str:
     """Use verified fields and Unix expiry seconds. The gateway enforces access."""
     if not isinstance(csrf_token, str) or not csrf_token.strip():
@@ -35,6 +36,7 @@ def render_dashboard(
     missing = "Unavailable"
     role_text = missing if roles is None else ", ".join(roles) or "No roles"
     return _PAGE.substitute(
+        heading="Session restored" if restored else "Access gateway",
         csrf=escape(csrf_token), logout=escape(logout_url),
         username=escape(username or missing), roles=escape(role_text),
         trust={None: missing, True: "Trusted", False: "Untrusted"}[device_trusted],

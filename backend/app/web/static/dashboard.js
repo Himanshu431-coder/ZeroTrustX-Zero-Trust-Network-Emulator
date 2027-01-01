@@ -31,10 +31,25 @@ function navigationButton(element, label, action) {
   return button;
 }
 
+const skip = document.createElement("a");
+skip.className = "skip";
+skip.href = "#workspace";
+skip.textContent = "Skip to content";
+document.body.prepend(skip);
+skip.addEventListener("click", event => {
+  event.preventDefault();
+  if (mobile.matches) setMenu(false);
+  byId("workspace").focus({preventScroll: true});
+  window.scrollTo(0, 0);
+});
+
 const mobile = window.matchMedia("(max-width: 760px)");
 const sidebar = byId("sidebar");
 const menu = navigationButton(document.querySelector(".menu"), "Toggle navigation",
-  () => setMenu(sidebar.hidden));
+  () => {
+    setMenu(sidebar.hidden);
+    if (!sidebar.hidden) sidebar.querySelector("[aria-current]").focus();
+  });
 menu.setAttribute("aria-controls", "sidebar");
 
 function setMenu(open) {
@@ -82,9 +97,13 @@ if (byId("trust-copy").textContent === "Trusted") {
   document.querySelector(".seal").classList.add("neutral");
 }
 setMenu(!mobile.matches);
-mobile.addEventListener("change", () => setMenu(!mobile.matches));
+mobile.addEventListener("change", () => {
+  if (mobile.matches && sidebar.contains(document.activeElement)) menu.focus();
+  setMenu(!mobile.matches);
+});
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && !sidebar.hidden) {
+  if (event.key === "Escape" && !byId("confirm-write").open && !sidebar.hidden &&
+      (mobile.matches || sidebar.contains(event.target) || event.target === menu)) {
     setMenu(false);
     menu.focus();
   }
@@ -121,6 +140,7 @@ function sessionAlert(title, help) {
 
 function endSession(title) {
   ended = true;
+  if (writeDialog.open) writeDialog.close("cancel");
   timer.textContent = "Ended";
   timer.dataset.state = "ended";
   sessionAlert(title, "Requests are disabled. Sign out, then sign in again to continue.");
@@ -193,12 +213,89 @@ async function classify(response, id) {
   return ["error", "HTTP error", "The HTTP status alone does not identify the policy decision."];
 }
 
-function showResult(operation, status, id, [kind, label, detail]) {
+const services = {records: "Service A", items: "Service B"};
+const writeDialog = byId("confirm-write");
+const ist = new Intl.DateTimeFormat("en-IN", {
+  timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit",
+  hourCycle: "h23"
+});
+
+function actionButton(text, handler) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = text;
+  button.addEventListener("click", handler);
+  return button;
+}
+
+const cancel = actionButton("Cancel", () => writeDialog.close("cancel"));
+cancel.autofocus = true;
+byId("write-actions").append(cancel, actionButton("Send write", () => writeDialog.close("send")));
+
+function confirmWrite(key, body) {
+  if (typeof writeDialog.showModal !== "function") {
+    message("This browser cannot display the confirmation. No request was sent.");
+    return false;
+  }
+  byId("write-service").textContent = services[key];
+  byId("write-path").textContent = paths[key];
+  byId("write-body").textContent = body;
+  // Escape leaves returnValue unchanged, so reset it before every prompt.
+  writeDialog.returnValue = "cancel";
+  writeDialog.showModal();
+  return new Promise(resolve => {
+    writeDialog.addEventListener("close", () => resolve(writeDialog.returnValue === "send"),
+      {once: true});
+  });
+}
+
+function traceRow(id) {
+  const row = document.createElement("div");
+  row.className = "trace-row";
+  if (!id) {
+    row.textContent = "Request ID unavailable";
+    return row;
+  }
+  const label = document.createElement("small");
+  label.textContent = "Request ID";
+  const value = document.createElement("code");
+  value.textContent = id;
+  const feedback = document.createElement("span");
+  feedback.setAttribute("role", "status");
+  const copy = actionButton("Copy ID", async () => {
+    try {
+      await navigator.clipboard.writeText(id);
+      feedback.textContent = "Copied";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(value);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      feedback.textContent = "Copy the selected ID manually.";
+    }
+    setTimeout(() => { feedback.textContent = ""; }, 3500);
+  });
+  copy.setAttribute("aria-label", "Copy ID ending in " + id.slice(-6));
+  row.append(label, value, copy, feedback);
+  return row;
+}
+
+function showResult(key, method, elapsed, status, id, [kind, label, detail]) {
+  const operation = method + " " + paths[key];
+  const time = new Date();
+  byId("request-service").textContent = services[key];
+  byId("request-operation").textContent = operation;
+  byId("request-duration").textContent = elapsed + " ms";
+  byId("request-time").textContent = ist.format(time);
+  byId("request-time").title = time.toISOString();
+  byId("request-info").hidden = false;
+  byId("status").dataset.kind = kind;
   byId("status").textContent = status;
   byId("outcome").textContent = label;
   byId("outcome").dataset.kind = kind;
   byId("result").textContent = operation + " · " + detail;
-  byId("trace").textContent = id ? "Request ID: " + id : "Request ID unavailable";
+  byId("trace").replaceChildren(traceRow(id));
   const hint = guidance[detail] || "";
   byId("advice").textContent = hint;
   byId("advice").hidden = !hint;
@@ -208,13 +305,12 @@ function showResult(operation, status, id, [kind, label, detail]) {
     cell.textContent = value;
     row.append(cell);
   }
-  const time = new Date();
   const stamp = document.createElement("time");
   stamp.dateTime = time.toISOString();
-  stamp.textContent = time.toLocaleTimeString();
+  stamp.textContent = ist.format(time);
   const info = document.createElement("small");
-  info.textContent = detail + (id ? " · " + id : "");
-  row.append(stamp, info);
+  info.textContent = detail + " · " + elapsed + " ms";
+  row.append(stamp, info, traceRow(id));
   row.dataset.kind = kind;
   byId("empty").hidden = true;
   byId("snapshot").textContent = operation + " · " + label + " · " + status;
@@ -223,11 +319,14 @@ function showResult(operation, status, id, [kind, label, detail]) {
   list.prepend(row);
   if (list.children.length > 5) list.lastChild.remove();
   byId("history").hidden = false;
+  if (mobile.matches && !byId("services").hidden && sidebar.hidden) {
+    byId("last").closest(".panel").scrollIntoView({block: "start"});
+  }
 }
 
 async function check(key) {
   tick();
-  if (busy || ended) return;
+  if (busy || ended || writeDialog.open) return;
   const path = paths[key];
   const method = byId(key + "-method").value;
   if (!["GET", "POST"].includes(method)) return;
@@ -236,28 +335,33 @@ async function check(key) {
                    cache: "no-store", redirect: "error"};
   if (method === "POST") {
     const body = JSON.stringify({message: "ZeroTrustX demo"});
-    if (!window.confirm("Send " + operation + " with " + body + "? This may create a record.")) return;
+    if (!await confirmWrite(key, body)) return;
     tick();
-    if (ended) return;
+    if (ended || busy) return;
     options.body = body;
     options.headers = {"X-CSRF-Token": csrf, "Content-Type": "application/json"};
   }
   busy = true;
   controls();
   byId("advice").hidden = true;
+  byId("request-info").hidden = true;
+  byId("status").dataset.kind = "";
   byId("status").textContent = "Pending";
   byId("outcome").dataset.kind = "";
   byId("outcome").textContent = "Checking access…";
   byId("trace").textContent = "";
   byId("result").textContent = operation;
+  const start = performance.now();
+  const elapsed = () => Math.round(performance.now() - start);
   try {
     options.signal = AbortSignal.timeout(15000);
     const response = await fetch(path, options);
     const raw = response.headers.get("X-Request-ID");
     const id = /^[a-f0-9]{32}$/.test(raw) ? raw : "";
-    showResult(operation, "HTTP " + response.status, id, await classify(response, id));
+    const result = await classify(response, id);
+    showResult(key, method, elapsed(), "HTTP " + response.status, id, result);
   } catch {
-    showResult(operation, "Unknown", "", ["error", "Response unavailable",
+    showResult(key, method, elapsed(), "Unknown", "", ["error", "Response unavailable",
       "The outcome is unknown. Check the service before repeating a write."]);
   } finally {
     busy = false;

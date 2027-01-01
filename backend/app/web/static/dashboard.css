@@ -109,3 +109,85 @@ summary{cursor:pointer;width:fit-content;padding:6px 0}
  @keyframes show{from{opacity:.5;transform:translateY(3px)}}
 }
 .seal.neutral{color:var(--soft);border-color:#52677a;background:#152639}
+
+/* Request summary and recent activity */
+#status{font-weight:600;font-size:.82rem;background:#0b1726;border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+#status[data-kind=deny]{background:#352130;border-color:#6d3848}
+#status[data-kind=pass]{background:#0c342f;border-color:#205652}
+#result{margin-top:4px}
+#trace{margin-top:18px}
+.trace-row{display:flex;align-items:center;flex-wrap:wrap;gap:7px 14px;color:var(--soft);font-size:.9rem}
+.trace-row small{font-size:.86rem}
+.trace-row code{color:#dcebf8;user-select:all;font-size:.87rem}
+.trace-row button{background:#113439;border:1px solid #26625d;color:var(--mint);min-height:40px;font-weight:600}
+.trace-row button:hover{background:#17464a}
+.trace-row [role=status]{color:var(--mint);font-size:.83rem}
+.trace-row [role=status]:empty{display:none}
+li .trace-row{grid-column:1/-1}
+#request-details{margin:18px 0 0;border-top:1px solid var(--line);padding-top:12px}
+#request-details summary{padding:7px 0}
+.metrics{display:grid;grid-template-columns:1fr 1.4fr 1fr 1fr;gap:16px;border:0;padding:0;margin:10px 0 0}
+.metrics div{display:block;border:0;padding:0;margin:0}
+.metrics dt{font-size:.82rem}
+.metrics dd{font-size:.94rem;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+
+/* Write review */
+#confirm-write{background:var(--panel);color:#f4f8ff;width:min(450px,92vw);max-height:90svh;border:1px solid #344c64;border-radius:20px;padding:28px;box-shadow:0 24px 80px #0008}
+#confirm-write::backdrop{background:#020915c9;backdrop-filter:blur(3px)}
+.write-symbol{display:grid;place-items:center;background:#342b21;color:#ffcf88;border:1px solid #755435;width:46px;height:46px;border-radius:14px}
+#confirm-title{font-size:1.65rem;margin:16px 0 6px;letter-spacing:-.035em}
+#write-warning{font-size:.96rem;color:#bdcfe1}
+.write-data{background:#091626;border:1px solid var(--line);padding:16px;margin:20px 0;border-radius:12px}
+.write-data div{margin-top:6px}
+.write-data span{color:#ffd698;font-size:.8rem;font-weight:700;margin-right:6px}
+.write-data code{color:#dcebf8;font-size:.88rem}
+.write-data small{display:block;margin:14px 0 5px;padding-top:12px;border-top:1px solid var(--line)}
+#write-actions{display:flex;gap:12px}
+#write-actions button{flex:1;justify-content:center;font-weight:600;border:1px solid #40566e}
+#write-actions button:last-child{color:#052523;background:var(--mint);border-color:transparent}
+#write-actions button:last-child:hover{background:#8cf6e5}
+@media(max-width:960px){
+  .metrics{grid-template-columns:1fr 1.25fr}
+  .trace-row code{font-size:.79rem}
+}
+@media(max-width:760px){
+  #confirm-write{padding:21px}
+  #write-actions button{padding:0 7px;font-size:.92rem}
+  .trace-row small{width:100%}
+  .trace-row button{min-height:44px}
+  .metrics dd{font-size:.86rem}
+  .metrics dt{font-size:.8rem}
+  .metrics{gap:13px}
+  #services .panel{scroll-margin-top:calc(var(--bar) + 12px)}
+}
+
+/* Keep keyboard focus below the fixed toolbar. */
+html{scroll-padding-top:calc(var(--bar) + 12px)}
+.skip{position:fixed;top:12px;left:12px;z-index:5;padding:12px 20px;border-radius:9px;background:var(--mint);color:#071927;font-weight:700;transform:translateY(-160%)}
+.skip:focus{transform:none}
+main:focus{outline:none}
+article h2{margin:0 0 3px}
+#request-details summary{min-height:44px;padding-block:12px;font-size:.82rem}
+.trace-row button,.profile,.menu{min-width:44px;min-height:44px;justify-content:center}
+.actions button{white-space:nowrap;gap:6px}
+.actions>*{flex-basis:154px;min-width:0}
+.actions select{flex-basis:143px}
+.cards>*{min-width:0}
+@media(max-width:760px){
+  .actions{gap:10px;margin-top:18px}
+  .actions button,.actions select{padding-inline:10px}
+  .actions button{font-size:.91rem}
+  #services .panel{scroll-margin-top:0}
+  .profile{padding:0}
+}
+@media(max-width:360px){
+  header{padding-inline:6px;gap:3px}
+  .brand svg{display:none}
+  .section-title{flex-wrap:wrap}
+  .metrics{grid-template-columns:1fr}
+}
+@media(forced-colors:active){
+  button,select,dialog{border:1px solid ButtonText}
+  nav button[aria-current]{border-inline-start:5px solid Highlight}
+  :focus-visible{outline:3px solid Highlight}
+}
