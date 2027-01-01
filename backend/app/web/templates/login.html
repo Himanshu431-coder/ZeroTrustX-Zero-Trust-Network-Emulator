@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="same-origin">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; base-uri 'none'; style-src 'self'; script-src 'self'; img-src 'self'; form-action 'self' http://localhost:8080">
+  <script src="/static/login.js" defer></script>
+  <title>Verify device registration | ZeroTrustX</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 36 40" aria-hidden="true">
+        <path fill="currentColor" d="M18 0 35 10v5L14 29h10l7-4v-4l4-3v12L18 40 1 30v-5l21-14H12l-7 4v4l-4 3V10Z"/>
+      </svg>
+      <span>ZeroTrust<span class="accent">X</span></span>
+    </div>
+    <div class="lab">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>
+      </svg>
+      Lab environment
+    </div>
+  </header>
+
+  <main>
+    <div class="overview">
+      <p class="eyebrow">Access gateway</p>
+      <p class="title">Zero Trust<br>Network Emulator</p>
+      <svg class="network" viewBox="0 0 550 305" aria-hidden="true" focusable="false">
+        <defs>
+          <pattern id="dots" width="22" height="12" patternUnits="userSpaceOnUse">
+            <path stroke="#345672" stroke-width="1.8" stroke-linecap="round" d="M1 1h.1M12 7h.1"/>
+          </pattern>
+          <radialGradient id="fade">
+            <stop offset=".42" stop-color="white"/>
+            <stop offset="1" stop-color="white" stop-opacity="0"/>
+          </radialGradient>
+          <mask id="mask"><ellipse cx="275" cy="155" rx="275" ry="155" fill="url(#fade)"/></mask>
+          <linearGradient id="plate" x2="1" y2="1">
+            <stop stop-color="#164864"/><stop offset=".55" stop-color="#103047"/><stop offset="1" stop-color="#071527"/>
+          </linearGradient>
+          <linearGradient id="glass" x2=".8" y2="1">
+            <stop stop-color="#66ffea"/><stop offset=".42" stop-color="#0ec5b5"/><stop offset="1" stop-color="#056775"/>
+          </linearGradient>
+          <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="7"/>
+          </filter>
+          <path id="tile" d="M265 98q10-5 20 0l128 68q12 7 0 14l-128 68q-10 5-20 0l-128-68q-12-7 0-14z"/>
+          <g id="node">
+            <path d="M-17 0V7L0 16 17 7V0" fill="#0f273e" stroke="#366284"/>
+            <path d="M-17 0 0-9 17 0 0 9Z" fill="#163851" stroke="#5b91ac"/>
+            <ellipse rx="5" ry="2.8" fill="#54f8dc"/>
+          </g>
+          <g id="branch" fill="none">
+            <path d="M210 138 110 85H80L42 65M194 184H133L74 215H35M184 157 134 130H50M201 225 115 271H73"/>
+            <path stroke="#2ae4c7" d="M148 105 110 85H81M80 212 132 184h17M175 239l-34 18"/>
+            <use href="#node" x="42" y="65"/><use href="#node" x="50" y="130"/>
+            <use href="#node" x="35" y="215"/><use href="#node" x="73" y="271"/>
+          </g>
+        </defs>
+        <rect width="550" height="305" fill="url(#dots)" mask="url(#mask)"/>
+        <g stroke="#32617b" stroke-width="1.4" stroke-linejoin="round">
+          <use href="#branch"/><use href="#branch" transform="translate(550) scale(-1 1)"/>
+          <use href="#tile" y="36" fill="#09182b"/>
+          <use href="#tile" y="27" fill="url(#plate)"/>
+          <use href="#tile" y="14" fill="#10cebb" stroke="#40f9dc" filter="url(#glow)"/>
+          <use href="#tile" y="12" fill="#0a807f" stroke="#47efd6"/>
+          <use href="#tile" y="8" fill="#0b2438" stroke="#428398"/>
+          <use href="#tile" fill="url(#plate)" stroke="#62c2cb"/>
+          <use href="#tile" transform="translate(55 34.6) scale(.8)" fill="none" stroke-dasharray="5 5"/>
+          <ellipse cx="275" cy="173" rx="75" ry="36" fill="#17ffe2" opacity=".2" filter="url(#glow)"/>
+          <ellipse cx="275" cy="173" rx="67" ry="29" stroke="#32d7c2" fill="none"/>
+        </g>
+        <path id="shield" d="M275 16q30 21 66 26v43q0 64-66 102-66-38-66-102V42q36-5 66-26Z"
+              fill="url(#glass)" stroke="#91fff1" stroke-width="2.5"/>
+        <path d="M275 29q24 16 55 22v35q0 53-55 88-55-35-55-88V51q31-6 55-22Z"
+              fill="#072f41" stroke="#53e6d5" stroke-width="1.5"/>
+        <path fill="#0d4855" d="M275 31v141q-53-34-53-86V53q28-5 53-22Z"/>
+        <path d="m248 96 19 19 37-42" stroke="#60ffe1" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+      <div class="flow" role="group" aria-label="Sign-in sequence">
+        <span>Lab device</span><i></i><span>Gateway</span><i></i><span>Keycloak</span>
+      </div>
+    </div>
+
+    <section class="panel" aria-labelledby="heading">
+      <div class="steps"><span>01</span> Device <i></i> <span>02</span> Keycloak</div>
+      <h1 id="heading">Verify device registration</h1>
+      <p>Use the device ID and token issued by your lab administrator. Both fields are required.</p>
+      <p class="error" role="alert" hidden>Sign-in failed. Check your device details and try again. If the problem continues, contact your lab administrator.</p>
+      <form method="post" action="/auth/login" enctype="application/x-www-form-urlencoded" autocomplete="off">
+        <label for="device">Device ID</label>
+        <div class="field">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>
+          </svg>
+          <input id="device" name="device_id" type="text" placeholder="Enter device ID" required
+                 spellcheck="false" autocapitalize="none" autocomplete="off">
+        </div>
+        <label for="token">Registration token</label>
+        <div class="field">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="8" cy="15" r="5"/><path d="m12 11 9-9m-5 5 3 3m-1-6 3 3"/>
+          </svg>
+          <input id="token" name="registration_token" type="password" placeholder="Enter registration token"
+                 required spellcheck="false" autocomplete="off">
+          <button type="button" id="reveal" aria-label="Show registration token"
+                  aria-controls="token" hidden>Show</button>
+        </div>
+        <button type="submit">Continue to Keycloak
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </button>
+      </form>
+      <p class="note">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+        </svg>
+        Enter your username and password only on the Keycloak sign-in page.
+      </p>
+      <details>
+        <summary>Need help signing in?</summary>
+        <p>Check your device ID and token for extra spaces. Ask your lab administrator to confirm your registration or replace a lost token. Never share your token.</p>
+      </details>
+    </section>
+  </main>
+  <footer>Network Security Lab <span>Phase 1 · Device registration</span></footer>
+</body>
+</html>
