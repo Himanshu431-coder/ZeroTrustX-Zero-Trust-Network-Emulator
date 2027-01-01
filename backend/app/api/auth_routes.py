@@ -1,6 +1,7 @@
 """Bind browser authentication routes to the current application lifespan."""
 
 import html
+from functools import partial
 from contextlib import contextmanager
 from urllib.parse import urlsplit
 
@@ -27,7 +28,7 @@ def keycloak_logout_url(settings) -> str:
 
 
 def render_login_page(csrf_token: str) -> str:
-    """Temporary signed-in page. Replaced when app.web is implemented."""
+    """Minimal response for API-only deployments."""
     token = html.escape(csrf_token, quote=True)
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
@@ -43,6 +44,12 @@ def mounted_auth_routes(application: FastAPI, runtime):
     settings = runtime.settings
     authorization_url = public_authorization_url(settings.keycloak_issuer)
     logout_url = keycloak_logout_url(settings)
+
+    dashboard = None
+    if getattr(application.state, "web_enabled", False):
+        from app.web import render_dashboard
+
+        dashboard = partial(render_dashboard, logout_url=logout_url)
 
     login_router = create_login_router(
         http=runtime.identity_http,
@@ -60,6 +67,7 @@ def mounted_auth_routes(application: FastAPI, runtime):
         pep_client_id=settings.pep_client_id,
         secure_cookies=SECURE_COOKIES,
         render_ui=render_login_page,
+        render_signed_in=dashboard,
     )
     logout_router = create_logout_router(
         sessions=runtime.sessions, secure_cookies=SECURE_COOKIES

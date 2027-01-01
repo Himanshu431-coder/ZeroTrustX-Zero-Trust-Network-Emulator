@@ -126,8 +126,8 @@ async def lifespan(app: FastAPI):
             failure.add_note("PEP resource cleanup also failed.")
 
 
-def create_app() -> FastAPI:
-    """Build the application. Documentation endpoints stay disabled."""
+def create_app(*, web_enabled: bool = False) -> FastAPI:
+    """Build the API, optionally including the browser UI."""
     application = FastAPI(
         title="ZeroTrustX PEP",
         lifespan=lifespan,
@@ -143,8 +143,13 @@ def create_app() -> FastAPI:
     async def healthz() -> Response:
         return Response(status_code=200)
 
+    application.state.web_enabled = web_enabled
+    if web_enabled:
+        from app.api.web_routes import register_web_routes
+
+        register_web_routes(application)
     register_protected_routes(application)
     return application
 
 
-app = create_app()
+app = create_app(web_enabled=True)

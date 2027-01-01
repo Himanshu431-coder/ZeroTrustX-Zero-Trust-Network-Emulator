@@ -1,4 +1,4 @@
-"""Trusted login initiation and callback orchestration.
+"""Trusted login initiation and callback orchestration (Contracts v0.4.3 8.1-8.3).
 
 Routes only. Device registration, transactions, sessions, OIDC exchange and both
 JWT verifiers are reused unchanged; every dependency is injected.
@@ -15,7 +15,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.api.context import new_request_id
 from app.security.errors import IdentityUnavailable, InvalidToken, TokenExpired
-from app.security.tokens import extract_device_trusted, verify_access_token
+from app.security.tokens import extract_device_trusted, extract_roles, verify_access_token
 
 from .devices import DeviceRegistry, is_registered_device
 from .events import log_auth_event
@@ -56,6 +56,7 @@ def create_login_router(
     pep_client_id: str,
     secure_cookies: bool,
     render_ui: Callable[[str], str],
+    render_signed_in: Callable[..., str] | None = None,
 ) -> APIRouter:
     """Build the /auth/login and /auth/callback router from injected dependencies."""
     router = APIRouter()
@@ -195,8 +196,11 @@ def create_login_router(
             if id_claims["sub"] != access_claims["sub"]:
                 return reject(400, TRANSACTION_INVALID, "subject_mismatch")
             username = access_claims.get("preferred_username")
-            if not extract_device_trusted(access_claims):
+            trusted = extract_device_trusted(access_claims)
+            if not trusted:
                 return reject(400, TRANSACTION_INVALID, "device_not_trusted", username)
+            if render_signed_in is not None:
+                roles = extract_roles(access_claims)
             session = sessions.create(
                 access_token=pair.access_token, expires_at=access_claims["exp"]
             )
@@ -212,13 +216,29 @@ def create_login_router(
             return reject(500, TRANSACTION_INVALID, "internal_error")
 
         try:
-            html = render_ui(session.csrf_token)
+            if render_signed_in is None:
+                html = render_ui(session.csrf_token)
+            else:
+                html = render_signed_in(
+                    session.csrf_token,
+                    username=username,
+                    roles=roles,
+                    device_trusted=trusted,
+                    expires_at=access_claims["exp"],
+                )
             if not isinstance(html, str) or not html.strip():
                 raise ValueError("empty login page")
             response = HTMLResponse(
                 html,
                 headers={"Cache-Control": "no-store", "X-Request-ID": request_id},
             )
+            if render_signed_in is not None:
+                response.headers.update({
+                    "Content-Security-Policy": "frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
+                    "X-Frame-Options": "DENY",
+                    "X-Content-Type-Options": "nosniff",
+                    "Referrer-Policy": "origin",
+                })
             _clear_login_cookie(response)
             response.set_cookie(
                 SESSION_COOKIE, session.session_id, max_age=session.max_age, path="/",
