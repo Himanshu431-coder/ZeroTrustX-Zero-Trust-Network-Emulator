@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title | ZeroTrustX</title>
+  <link rel="icon" href="/static/ztx.svg">
+  <link rel="stylesheet" href="/static/recovery.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="/static/ztx.svg" width="38" height="38" alt="">ZeroTrust<span>X</span></div>
+    <div class="lab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
+      Lab environment
+    </div>
+  </header>
+  <main>
+    <article aria-labelledby="title">
+      <div class="art" aria-hidden="true">
+        <svg viewBox="0 0 400 360" fill="none" stroke-linejoin="round">
+          <defs>
+            <linearGradient id="glass" x2="1" y2="1">
+              <stop stop-color="#137f87"/><stop offset=".55" stop-color="#0c424e"/><stop offset="1" stop-color="#071c34"/>
+            </linearGradient>
+            <linearGradient id="edge" x2=".5" y2="1">
+              <stop stop-color="#c6fff4"/><stop offset=".47" stop-color="#4ae8d2"/><stop offset="1" stop-color="#219195"/>
+            </linearGradient>
+            <pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1" fill="#5dfbe4" opacity=".2"/>
+            </pattern>
+            <g id="board">
+              <path d="M70 234v10q0 5 10 10l108 54q12 6 24 0l108-54q10-5 10-10v-10" fill="#081f32" stroke="#228185"/>
+              <path d="M80 226l108-54q12-6 24 0l108 54q20 10 0 20l-108 54q-12 6-24 0L80 246q-20-10 0-20Z" fill="#103646" stroke="#34b8b5"/>
+            </g>
+          </defs>
+          <circle cx="200" cy="173" r="162" fill="url(#dots)"/>
+          <g stroke="#2d888c">
+            <path d="M14 165h36l117 58M386 165h-36l-117 58M27 288h28l94-46M373 288h-28l-94-46"/>
+            <path d="M62 85h23l81 41M338 85h-23l-81 41" stroke-dasharray="4 5"/>
+            <g fill="#48e6d0" stroke="#144950" stroke-width="4">
+              <circle cx="16" cy="165" r="5"/><circle cx="384" cy="165" r="5"/>
+              <circle cx="27" cy="288" r="5"/><circle cx="373" cy="288" r="5"/>
+              <circle cx="62" cy="85" r="5"/><circle cx="338" cy="85" r="5"/>
+            </g>
+          </g>
+          <use href="#board" y="17" opacity=".65"/><use href="#board"/>
+          <ellipse cx="200" cy="237" rx="78" ry="34" fill="#092c3a" stroke="#349499"/>
+          <ellipse cx="200" cy="237" rx="58" ry="24" stroke="#49dbc3"/>
+          <path d="M205 39Q251 69 289 73V131Q289 204 205 245Q121 204 121 131V73Q159 69 205 39Z" stroke="#24aead" stroke-width="4" fill="#087578"/>
+          <path d="M197 35Q243 65 281 69V127Q281 200 197 241Q113 200 113 127V69Q151 65 197 35Z" fill="url(#glass)" stroke="url(#edge)" stroke-width="5"/>
+          <path d="M197 49Q236 74 269 79V127Q269 190 197 227Q125 190 125 127V79Q158 74 197 49Z" stroke="#86ffea" opacity=".45"/>
+          <path d="M175 122v-14a22 22 0 0 1 44 0v14" stroke="#affff1" stroke-width="8"/>
+          <rect x="161" y="119" width="72" height="56" rx="11" fill="url(#edge)"/>
+          <path d="M197 145v12" stroke="#0c3b46" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="197" cy="142" r="7" fill="#0c3b46"/>
+          <circle cx="264" cy="190" r="28" fill="#182631" stroke="#ffca7e" stroke-width="3"/>
+          <path d="M264 178v14m0 10v.1" stroke="#ffca7e" stroke-linecap="round" stroke-width="6"/>
+        </svg>
+      </div>
+      <section>
+        <div class="label"><span>HTTP $status</span>Sign-in</div>
+        <h1 id="title">$title</h1>
+        <p>$guidance</p>
+        <a href="/" referrerpolicy="no-referrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+          $action
+        </a>
+        <aside>
+          <strong>Request ID</strong>
+          <code>$request_id</code>
+          <p>Share this ID with your lab administrator if the problem continues. Keep your token private.</p>
+        </aside>
+      </section>
+    </article>
+  </main>
+  <footer>Network Security Lab</footer>
+</body>
+</html>

@@ -46,8 +46,12 @@ def mounted_auth_routes(application: FastAPI, runtime):
     logout_url = keycloak_logout_url(settings)
 
     dashboard = None
+    failure_page = None
     if getattr(application.state, "web_enabled", False):
         from app.web import render_dashboard
+        from app.web.recovery import render_auth_failure
+
+        failure_page = render_auth_failure
 
         dashboard = partial(render_dashboard, logout_url=logout_url)
 
@@ -68,6 +72,7 @@ def mounted_auth_routes(application: FastAPI, runtime):
         secure_cookies=SECURE_COOKIES,
         render_ui=render_login_page,
         render_signed_in=dashboard,
+        render_failure=failure_page,
     )
     logout_router = create_logout_router(
         sessions=runtime.sessions, secure_cookies=SECURE_COOKIES

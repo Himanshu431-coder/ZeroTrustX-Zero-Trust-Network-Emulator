@@ -14,6 +14,7 @@ from fastapi.responses import HTMLResponse, Response
 from starlette.concurrency import run_in_threadpool
 
 from app.api.context import new_request_id
+from app.browser_headers import DASHBOARD_HEADERS, RECOVERY_HEADERS
 from app.security.errors import IdentityUnavailable, InvalidToken, TokenExpired
 from app.security.tokens import extract_device_trusted, extract_roles, verify_access_token
 
@@ -57,6 +58,7 @@ def create_login_router(
     secure_cookies: bool,
     render_ui: Callable[[str], str],
     render_signed_in: Callable[..., str] | None = None,
+    render_failure: Callable[[int, str, str], str] | None = None,
 ) -> APIRouter:
     """Build the /auth/login and /auth/callback router from injected dependencies."""
     router = APIRouter()
@@ -73,11 +75,18 @@ def create_login_router(
             request_id=request_id, event=event, reason=reason, detail=detail,
             username=username,
         )
-        response = HTMLResponse(
-            f"<!doctype html><title>ZeroTrustX</title><p>{reason}</p>",
-            status_code=status,
-            headers={"Cache-Control": "no-store", "X-Request-ID": request_id},
-        )
+        page = f"<!doctype html><title>ZeroTrustX</title><p>{reason}</p>"
+        headers = {"Cache-Control": "no-store", "X-Request-ID": request_id}
+        if render_failure is not None:
+            headers.update(RECOVERY_HEADERS)
+            try:
+                rendered = render_failure(status, reason, request_id)
+                if isinstance(rendered, str) and rendered.strip():
+                    page = rendered
+            except Exception:
+                # A rendering failure must not prevent callback cookie cleanup.
+                pass
+        response = HTMLResponse(page, status_code=status, headers=headers)
         if event == "callback_rejected":
             _clear_login_cookie(response)
         return response
@@ -233,12 +242,7 @@ def create_login_router(
                 headers={"Cache-Control": "no-store", "X-Request-ID": request_id},
             )
             if render_signed_in is not None:
-                response.headers.update({
-                    "Content-Security-Policy": "frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
-                    "X-Frame-Options": "DENY",
-                    "X-Content-Type-Options": "nosniff",
-                    "Referrer-Policy": "origin",
-                })
+                response.headers.update(DASHBOARD_HEADERS)
             _clear_login_cookie(response)
             response.set_cookie(
                 SESSION_COOKIE, session.session_id, max_age=session.max_age, path="/",
