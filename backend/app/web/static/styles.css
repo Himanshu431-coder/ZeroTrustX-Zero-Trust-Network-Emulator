@@ -180,3 +180,21 @@ details p { padding-top: 8px; }
   h1 { font-size: 1.44rem; }
   footer span { display: none; }
 }
+.skip {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  z-index: 5;
+  padding: 12px 16px;
+  background: var(--accent);
+  color: #071927;
+  border-radius: var(--radius);
+  font-weight: 700;
+  transform: translateY(-160%);
+}
+.skip:focus { transform: none; }
+summary { min-height: 44px; }
+@media (forced-colors: active) {
+  button { border: 1px solid ButtonText; }
+  :focus-visible { outline: 3px solid Highlight; }
+}
