@@ -24,6 +24,7 @@ REQUEST_REMOVED_HEADERS = frozenset({
     b"authorization",
     b"cookie",
     b"host",
+    b"x-csrf-token",
 })
 
 REQUEST_REMOVED_PREFIXES = (b"x-device-", b"x-forwarded-")
