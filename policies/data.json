@@ -1,0 +1,10 @@
+{
+  "ztx": {
+    "config": {
+      "access_window": {
+        "start_hour": 8,
+        "end_hour": 20
+      }
+    }
+  }
+}
